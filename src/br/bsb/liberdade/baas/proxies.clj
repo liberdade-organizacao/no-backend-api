@@ -1,7 +1,6 @@
 (ns br.bsb.liberdade.baas.proxies
   (:require [clj-http.client :as client]
             [msgpack.core :as msgpack]
-            [clojure.java.io :as io]
             [br.bsb.liberdade.baas.utils :as utils]))
 
 (def scripting-engine-url (or (System/getenv "SCRIPTING_ENGINE_URL") "http://localhost:7781"))
@@ -31,6 +30,5 @@
         client/get
         :body)
     (catch Exception ex
-      (println ex)
       "KO")))
 
