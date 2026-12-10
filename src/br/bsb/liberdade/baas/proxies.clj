@@ -1,13 +1,10 @@
 (ns br.bsb.liberdade.baas.proxies
   (:require [clj-http.client :as client]
             [msgpack.core :as msgpack]
+            [clojure.java.io :as io]
             [br.bsb.liberdade.baas.utils :as utils]))
 
 (def scripting-engine-url (or (System/getenv "SCRIPTING_ENGINE_URL") "http://localhost:7781"))
-
-(defn- spy [it]
-  (println it)
-  it)
 
 (defn run-action [user-auth-key app-auth-key action-name action-param]
   (let [user-id (:user_id (utils/decode-secret user-auth-key))
@@ -19,16 +16,12 @@
         url (str scripting-engine-url "/actions/run")]
     (try
       (-> (client/post url
-                       {:body (spy (msgpack/pack params))
-                        :headers {"Content-Type" "application/vnd.msgpack"}})
+                       {:body (msgpack/pack params)
+                        :headers {"Content-Type" "application/vnd.msgpack"}
+                        :as :stream})
           :body
-          spy
-          .getBytes
-          spy
-          msgpack/unpack
-          spy)
+          msgpack/unpack)
       (catch Exception e
-        (println e)
         {"error" e}))))
 
 (defn check-scripting-engine-health []
@@ -38,5 +31,6 @@
         client/get
         :body)
     (catch Exception ex
+      (println ex)
       "KO")))
 
