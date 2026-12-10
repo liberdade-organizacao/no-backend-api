@@ -22,7 +22,7 @@
           :body
           msgpack/unpack)
       (catch Exception e
-        {"error" e}))))
+        {"error" (.getMessage e)}))))
 
 (defn check-scripting-engine-health []
   (try
